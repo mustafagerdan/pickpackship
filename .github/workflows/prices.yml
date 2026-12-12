@@ -21,6 +21,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main # the newest commit, even if this run waited behind another
       - run: python3 -I tools/sync_prices.py
       - name: Publish if anything changed
         env:
