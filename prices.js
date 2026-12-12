@@ -17,8 +17,8 @@
       var keys = node.getAttribute('data-price').split('+');
       for (var i = 0; i < keys.length; i++) {
         var item = byKey[keys[i]];
-        if (!item) return null;
-        if (item.price === null) return 'On request';
+        // Hidden or unpriced on the Services page: never leave an old number standing.
+        if (!item || item.price === null) return 'On request';
         total += item.price;
       }
       if (!node.hasAttribute('data-decimals')) node.setAttribute('data-decimals', node.textContent.indexOf('.') > -1 ? '1' : '');
@@ -34,7 +34,11 @@
 
     // Services added in the panel have no printed spot; list them on the pricing page.
     function list(box) {
-      if (box.childNodes.length || !extra.length) return;
+      // Replace the printed copy once with what the panel says now.
+      if (box.hasAttribute('data-live')) return;
+      box.setAttribute('data-live', '');
+      box.textContent = '';
+      if (!extra.length) return;
       var card = element('div', 'margin-top:28px;padding:clamp(22px,5vw,28px) clamp(20px,5vw,32px);border-radius:24px;background:#fff;border:1px solid var(--line)');
       card.appendChild(element('h4', 'font-size:19px;font-weight:600;letter-spacing:-0.02em;margin:0 0 8px', 'Additional services'));
       extra.forEach(function (s) {

@@ -1,0 +1,42 @@
+# Keeps the website and the pricing PDF in step with the Services page of the admin panel.
+name: Sync prices
+on:
+  schedule:
+    - cron: '3-59/10 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['tools/**', '.github/workflows/prices.yml']
+
+permissions:
+  contents: write
+  pages: write
+  actions: write
+
+concurrency:
+  group: sync-prices
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -I tools/sync_prices.py
+      - name: Publish if anything changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            git config user.name 'price-sync'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -am 'Sync prices from the Services page'
+            git pull --rebase
+            git push
+            # Commits made by a workflow do not rebuild Pages by themselves.
+            gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
+          fi
+      - name: Keep the schedule alive
+        # GitHub turns schedules off after 60 days without repository activity.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/prices.yml/enable"
