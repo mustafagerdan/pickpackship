@@ -50,7 +50,7 @@ esc = lambda text: html.escape(text, quote=False)
 def money(price, decimals=True):
     if price is None:
         return 'On request'
-    return f'${price:.2f}' if decimals or price != int(price) else f'${int(price)}'
+    return f'${price:,.2f}' if decimals or price != int(price) else f'${int(price):,}'
 
 
 def load():
@@ -64,9 +64,19 @@ def load():
 
 
 def total(keyed, keys):
-    """The sum for a data-price attribute; None (shown as "On request") if a part is hidden or unpriced."""
-    prices = [keyed.get(k, {}).get('price') for k in keys.split('+')]
-    return None if any(p is None for p in prices) else sum(prices)
+    """A data-price attribute: "key", "key*3+other" or "(…)/500" written as "key*3+other/500".
+
+    None (shown as "On request") if a part is hidden or unpriced.
+    """
+    terms, _, divisor = keys.partition('/')
+    result = 0
+    for term in terms.split('+'):
+        key, _, quantity = term.partition('*')
+        price = keyed.get(key, {}).get('price')
+        if price is None:
+            return None
+        result += price * int(quantity or 1)
+    return round(result / int(divisor or 1), 2)
 
 
 def sync_html(path, keyed, extra):
@@ -201,7 +211,7 @@ def main():
     parts = total(keyed, 'pick_first+packing+shipping')
     if parts is not None and parts != keyed['order_first']['price']:
         print(f'::warning::Pick, pack & ship is {keyed["order_first"]["price"]} but its three parts add up to {parts}')
-    for name in ('index.html', 'pricing.html'):
+    for name in ('index.html', 'pricing.html', '3pl-cost-new-jersey.html'):
         sync_html(ROOT / name, keyed, extra)
     sync_pdf(keyed, extra)
 

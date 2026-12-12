@@ -9,18 +9,22 @@
     data.items.forEach(function (s) { if (s.key) byKey[s.key] = s; else extra.push(s); });
 
     function format(price, decimals) {
-      return '$' + price.toFixed(decimals || !Number.isInteger(price) ? 2 : 0);
+      return '$' + price.toFixed(decimals || !Number.isInteger(price) ? 2 : 0).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
     }
 
     function value(node) {
+      // "key", "key*3+other", optionally followed by "/500" for a per-order figure.
       var total = 0;
-      var keys = node.getAttribute('data-price').split('+');
-      for (var i = 0; i < keys.length; i++) {
-        var item = byKey[keys[i]];
+      var parts = node.getAttribute('data-price').split('/');
+      var terms = parts[0].split('+');
+      for (var i = 0; i < terms.length; i++) {
+        var term = terms[i].split('*');
+        var item = byKey[term[0]];
         // Hidden or unpriced on the Services page: never leave an old number standing.
         if (!item || item.price === null) return 'On request';
-        total += item.price;
+        total += item.price * (term[1] || 1);
       }
+      total = Math.round(total / (parts[1] || 1) * 100) / 100;
       if (!node.hasAttribute('data-decimals')) node.setAttribute('data-decimals', node.textContent.indexOf('.') > -1 ? '1' : '');
       return format(total, node.getAttribute('data-decimals'));
     }
