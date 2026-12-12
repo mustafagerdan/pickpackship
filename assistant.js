@@ -1,0 +1,162 @@
+// AI chat box in the homepage hero. Mounts into #pps-assistant.
+(function () {
+  'use strict';
+
+  // Public address of the chat backend. If this is empty, the live site shows no chat box.
+  var PRODUCTION_API = 'https://pickpackship-admin.fly.dev/public/chat';
+  var API = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://localhost:4400/public/chat' : PRODUCTION_API;
+  if (!API) return;
+
+  var PLACEHOLDER = 'Ask our AI about pricing, storage or fulfillment...';
+  var SPARKLE = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l1.9 6.1L20 10l-6.1 1.9L12 18l-1.9-6.1L4 10l6.1-1.9zM19 15l.9 2.6 2.6.9-2.6.9L19 22l-.9-2.6-2.6-.9 2.6-.9z"/></svg>';
+  var ARROW = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
+
+  var CSS = [
+    '#pps-assistant{max-width:640px;margin:30px auto 0}',
+    '.ppsa-open{display:flex;align-items:center;gap:12px;width:100%;padding:8px 8px 8px 20px;border:1px solid #e6e6eb;border-radius:999px;background:#fff;box-shadow:0 10px 30px rgba(29,29,31,.08);font:400 16px/1.4 Inter,system-ui,sans-serif;color:#6e6e73;text-align:left;cursor:text;transition:border-color .2s,box-shadow .2s}',
+    '.ppsa-open:hover{border-color:#d56062;box-shadow:0 14px 34px rgba(213,96,98,.16)}',
+    '.ppsa-open svg{flex:none;color:#d56062}',
+    '.ppsa-open span.t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '.ppsa-go{flex:none;display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:#d56062;color:#fff;border:0;cursor:pointer}',
+    '.ppsa-open .ppsa-go svg{color:#fff}',
+    '.ppsa-go:disabled{opacity:.45;cursor:default}',
+    '.ppsa-dialog{position:fixed;inset:0;margin:auto;width:min(680px,calc(100vw - 32px));height:min(720px,calc(100dvh - 48px));max-width:none;max-height:none;padding:0;border:0;border-radius:24px;background:#fff;color:#1d1d1f;box-shadow:0 40px 90px rgba(0,0,0,.3);font:400 15px/1.55 Inter,system-ui,sans-serif;overflow:hidden}',
+    '.ppsa-dialog[open]{display:flex;flex-direction:column;animation:ppsaIn .24s ease-out}',
+    '.ppsa-dialog::backdrop{background:rgba(23,25,35,.5);backdrop-filter:blur(6px)}',
+    '@keyframes ppsaIn{from{opacity:0;transform:scale(.96) translateY(10px)}}',
+    '@media (prefers-reduced-motion:reduce){.ppsa-dialog[open]{animation:none}}',
+    '.ppsa-head{display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid #e6e6eb}',
+    '.ppsa-head svg{color:#d56062}',
+    '.ppsa-head h2{flex:1;margin:0;font-size:16px;font-weight:600;letter-spacing:-.01em}',
+    '.ppsa-x{width:34px;height:34px;border-radius:50%;border:0;background:#f5f5f7;color:#6e6e73;font-size:20px;line-height:1;cursor:pointer}',
+    '.ppsa-log{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:20px;display:flex;flex-direction:column;gap:10px}',
+    '.ppsa-msg{max-width:85%;padding:10px 14px;border-radius:18px;white-space:pre-wrap;overflow-wrap:anywhere;text-align:left}',
+    '.ppsa-bot{align-self:flex-start;background:#f5f5f7}',
+    '.ppsa-me{align-self:flex-end;background:#d56062;color:#fff}',
+    '.ppsa-foot{border-top:1px solid #e6e6eb;padding:12px 16px max(12px,env(safe-area-inset-bottom))}',
+    '.ppsa-form{display:flex;align-items:flex-end;gap:10px}',
+    '.ppsa-form textarea{flex:1;min-width:0;resize:none;max-height:120px;padding:10px 16px;border:1px solid #e6e6eb;border-radius:22px;font:inherit;font-size:16px;color:inherit;background:#fbfbfd}',
+    '.ppsa-note{margin:8px 4px 0;font-size:12px;color:#6e6e73;text-align:center}',
+    '.ppsa-note a{color:inherit}',
+    '@media (max-width:600px){.ppsa-dialog{width:100vw;height:100dvh;border-radius:0}.ppsa-open{font-size:15px;padding-left:16px}}'
+  ].join('\n');
+
+  var STORE = 'ppsa';
+  var state = { conversation: null, messages: [], busy: false };
+  try { Object.assign(state, JSON.parse(sessionStorage.getItem(STORE)), { busy: false }); } catch (e) {}
+  function save() {
+    try { sessionStorage.setItem(STORE, JSON.stringify({ conversation: state.conversation, messages: state.messages })); } catch (e) {}
+  }
+
+  function el(tag, props) {
+    var node = document.createElement(tag);
+    Object.assign(node, props || {});
+    for (var i = 2; i < arguments.length; i++) node.append(arguments[i]);
+    return node;
+  }
+
+  var dialog, log, input, send;
+
+  function bubble(role, text) {
+    var node = el('div', { className: 'ppsa-msg ' + (role === 'user' ? 'ppsa-me' : 'ppsa-bot'), textContent: text });
+    log.append(node);
+    log.scrollTop = log.scrollHeight;
+    return node;
+  }
+
+  async function submit() {
+    var text = input.value.trim();
+    if (!text || state.busy) return;
+    state.busy = true;
+    send.disabled = true;
+    input.value = '';
+    input.style.height = '';
+    bubble('user', text);
+    var pending = bubble('bot', 'Typing…');
+    try {
+      var res = await fetch(API, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: text, conversation: state.conversation }),
+        signal: AbortSignal.timeout(60000)
+      });
+      var out = await res.json();
+      if (!res.ok) throw new Error(out.error);
+      state.conversation = out.conversation;
+      state.messages.push({ role: 'user', text: text }, { role: 'bot', text: out.reply });
+      pending.textContent = out.reply;
+      save();
+    } catch (e) {
+      pending.textContent = 'Sorry, I could not send that. Please try again, or email support@pickpackship.us.';
+      input.value = text;
+    }
+    state.busy = false;
+    send.disabled = false;
+    log.scrollTop = log.scrollHeight;
+    input.focus();
+  }
+
+  function build() {
+    var close = el('button', { type: 'button', className: 'ppsa-x', textContent: '×', onclick: function () { dialog.close(); } });
+    close.setAttribute('aria-label', 'Close chat');
+    var head = el('div', { className: 'ppsa-head' });
+    head.innerHTML = SPARKLE;
+    head.append(el('h2', { id: 'ppsa-title', textContent: 'PickPackShip AI assistant' }), close);
+
+    log = el('div', { className: 'ppsa-log' });
+    log.setAttribute('role', 'log');
+    log.setAttribute('aria-live', 'polite');
+
+    input = el('textarea', { rows: 1, maxLength: 1500, placeholder: 'Type your question…' });
+    input.setAttribute('aria-label', 'Your message');
+    input.addEventListener('input', function () { input.style.height = 'auto'; input.style.height = input.scrollHeight + 2 + 'px'; });
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); submit(); }
+    });
+    send = el('button', { type: 'submit', className: 'ppsa-go' });
+    send.innerHTML = ARROW;
+    send.setAttribute('aria-label', 'Send');
+    var form = el('form', { className: 'ppsa-form', onsubmit: function (e) { e.preventDefault(); submit(); } }, input, send);
+    var note = el('p', { className: 'ppsa-note' }, 'AI answers can be wrong; our team confirms quotes. Chats are saved so we can follow up. ',
+      el('a', { href: '/privacy-policy.html', textContent: 'Privacy' }));
+
+    dialog = el('dialog', { className: 'ppsa-dialog' }, head, log, el('div', { className: 'ppsa-foot' }, form, note));
+    dialog.setAttribute('aria-labelledby', 'ppsa-title');
+    dialog.addEventListener('click', function (e) { if (e.target === dialog) dialog.close(); });
+    dialog.addEventListener('close', function () { document.documentElement.style.overflow = ''; });
+    document.body.append(dialog);
+
+    bubble('bot', 'Hi! I am the PickPackShip AI assistant. Ask me about pricing, storage or fulfillment.');
+    state.messages.forEach(function (m) { bubble(m.role, m.text); });
+  }
+
+  function open() {
+    if (!dialog || !dialog.isConnected) build();
+    dialog.showModal();
+    document.documentElement.style.overflow = 'hidden';
+    log.scrollTop = log.scrollHeight;
+    input.focus();
+  }
+
+  function mount(slot) {
+    if (slot.firstChild) return;
+    if (!document.getElementById('ppsa-css')) document.head.append(el('style', { id: 'ppsa-css', textContent: CSS }));
+    var trigger = el('button', { type: 'button', className: 'ppsa-open' });
+    trigger.setAttribute('aria-haspopup', 'dialog');
+    trigger.innerHTML = SPARKLE + '<span class="t"></span><span class="ppsa-go">' + ARROW + '</span>';
+    trigger.querySelector('.t').textContent = PLACEHOLDER;
+    slot.append(trigger);
+  }
+
+  // The page re-creates these nodes while rendering, which drops their own listeners,
+  // so the click is handled on the document.
+  document.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('.ppsa-open')) open();
+  });
+
+  // The page replaces its whole document while unpacking, so watch the document itself.
+  new MutationObserver(function () {
+    var slot = document.getElementById('pps-assistant');
+    if (slot) mount(slot);
+  }).observe(document, { childList: true, subtree: true });
+})();

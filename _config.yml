@@ -1,0 +1,3 @@
+# Keep the internal handoff file off the public website.
+exclude:
+  - CLAUDE.md
