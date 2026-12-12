@@ -29,7 +29,8 @@ jobs:
           if [ -n "$(git status --porcelain)" ]; then
             git config user.name 'price-sync'
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-            git commit -am 'Sync prices from the Services page'
+            git add PickPackShip-Pricing.pdf index.html pricing.html tools/rate-card.sha256
+            git commit -m 'Sync prices from the Services page'
             git pull --rebase
             git push
             # Commits made by a workflow do not rebuild Pages by themselves.
