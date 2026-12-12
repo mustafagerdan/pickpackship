@@ -13,7 +13,7 @@
 
   var CSS = [
     '#pps-assistant{max-width:640px;margin:30px auto 0}',
-    '.ppsa-open{display:flex;align-items:center;gap:12px;width:100%;padding:8px;border:1px solid #e6e6eb;border-radius:999px;background:#fff;box-shadow:0 10px 30px rgba(29,29,31,.08);font:400 16px/1.4 Inter,system-ui,sans-serif;color:#6e6e73;text-align:left;cursor:text;transition:border-color .2s,box-shadow .2s}',
+    '.ppsa-open{display:flex;align-items:center;gap:12px;width:100%;padding:8px 8px 8px 20px;border:1px solid #e6e6eb;border-radius:999px;background:#fff;box-shadow:0 10px 30px rgba(29,29,31,.08);font:400 16px/1.4 Inter,system-ui,sans-serif;color:#6e6e73;text-align:left;cursor:text;transition:border-color .2s,box-shadow .2s}',
     '.ppsa-open:hover{border-color:#d56062;box-shadow:0 14px 34px rgba(213,96,98,.16)}',
     '.ppsa-face{flex:none;width:40px;height:40px;border-radius:50%;object-fit:cover;background:#f5f5f7}',
     '.ppsa-open span.t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
@@ -39,7 +39,7 @@
     '.ppsa-form textarea{flex:1;min-width:0;resize:none;max-height:120px;padding:10px 16px;border:1px solid #e6e6eb;border-radius:22px;font:inherit;font-size:16px;color:inherit;background:#fbfbfd}',
     '.ppsa-note{margin:8px 4px 0;font-size:12px;color:#6e6e73;text-align:center}',
     '.ppsa-note a{color:inherit}',
-    '@media (max-width:600px){.ppsa-dialog{width:100vw;height:100dvh;border-radius:0}.ppsa-open{font-size:15px}}'
+    '@media (max-width:600px){.ppsa-dialog{width:100vw;height:100dvh;border-radius:0}.ppsa-open{font-size:15px;padding-left:16px}}'
   ].join('\n');
 
   var STORE = 'ppsa';
@@ -153,7 +153,6 @@
     trigger.setAttribute('aria-haspopup', 'dialog');
     trigger.innerHTML = '<span class="t"></span><span class="ppsa-go">' + ARROW + '</span>';
     trigger.querySelector('.t').textContent = PLACEHOLDER;
-    trigger.prepend(face());
     slot.append(trigger);
   }
 
