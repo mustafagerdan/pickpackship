@@ -1,4 +1,4 @@
-// AI chat box in the homepage hero. Mounts into #pps-assistant.
+// Chat box in the homepage hero, answered by our AI assistant with the team following up. Mounts into #pps-assistant.
 (function () {
   'use strict';
 
@@ -7,15 +7,15 @@
   var API = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://localhost:4400/public/chat' : PRODUCTION_API;
   if (!API) return;
 
-  var PLACEHOLDER = 'Ask our AI about pricing, storage or fulfillment...';
-  var SPARKLE = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l1.9 6.1L20 10l-6.1 1.9L12 18l-1.9-6.1L4 10l6.1-1.9zM19 15l.9 2.6 2.6.9-2.6.9L19 22l-.9-2.6-2.6-.9 2.6-.9z"/></svg>';
+  var PLACEHOLDER = 'Chat with us, in any language...';
+  var PHOTO = '/team.jpg'; // until the file exists, the site icon shows instead
   var ARROW = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
 
   var CSS = [
     '#pps-assistant{max-width:640px;margin:30px auto 0}',
-    '.ppsa-open{display:flex;align-items:center;gap:12px;width:100%;padding:8px 8px 8px 20px;border:1px solid #e6e6eb;border-radius:999px;background:#fff;box-shadow:0 10px 30px rgba(29,29,31,.08);font:400 16px/1.4 Inter,system-ui,sans-serif;color:#6e6e73;text-align:left;cursor:text;transition:border-color .2s,box-shadow .2s}',
+    '.ppsa-open{display:flex;align-items:center;gap:12px;width:100%;padding:8px;border:1px solid #e6e6eb;border-radius:999px;background:#fff;box-shadow:0 10px 30px rgba(29,29,31,.08);font:400 16px/1.4 Inter,system-ui,sans-serif;color:#6e6e73;text-align:left;cursor:text;transition:border-color .2s,box-shadow .2s}',
     '.ppsa-open:hover{border-color:#d56062;box-shadow:0 14px 34px rgba(213,96,98,.16)}',
-    '.ppsa-open svg{flex:none;color:#d56062}',
+    '.ppsa-face{flex:none;width:40px;height:40px;border-radius:50%;object-fit:cover;background:#f5f5f7}',
     '.ppsa-open span.t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
     '.ppsa-go{flex:none;display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:#d56062;color:#fff;border:0;cursor:pointer}',
     '.ppsa-open .ppsa-go svg{color:#fff}',
@@ -26,8 +26,9 @@
     '@keyframes ppsaIn{from{opacity:0;transform:scale(.96) translateY(10px)}}',
     '@media (prefers-reduced-motion:reduce){.ppsa-dialog[open]{animation:none}}',
     '.ppsa-head{display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid #e6e6eb}',
-    '.ppsa-head svg{color:#d56062}',
-    '.ppsa-head h2{flex:1;margin:0;font-size:16px;font-weight:600;letter-spacing:-.01em}',
+    '.ppsa-who{flex:1;min-width:0}',
+    '.ppsa-head h2{margin:0;font-size:16px;font-weight:600;letter-spacing:-.01em}',
+    '.ppsa-who p{margin:0;font-size:12px;color:#6e6e73}',
     '.ppsa-x{width:34px;height:34px;border-radius:50%;border:0;background:#f5f5f7;color:#6e6e73;font-size:20px;line-height:1;cursor:pointer}',
     '.ppsa-log{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:20px;display:flex;flex-direction:column;gap:10px}',
     '.ppsa-msg{max-width:85%;padding:10px 14px;border-radius:18px;white-space:pre-wrap;overflow-wrap:anywhere;text-align:left}',
@@ -38,7 +39,7 @@
     '.ppsa-form textarea{flex:1;min-width:0;resize:none;max-height:120px;padding:10px 16px;border:1px solid #e6e6eb;border-radius:22px;font:inherit;font-size:16px;color:inherit;background:#fbfbfd}',
     '.ppsa-note{margin:8px 4px 0;font-size:12px;color:#6e6e73;text-align:center}',
     '.ppsa-note a{color:inherit}',
-    '@media (max-width:600px){.ppsa-dialog{width:100vw;height:100dvh;border-radius:0}.ppsa-open{font-size:15px;padding-left:16px}}'
+    '@media (max-width:600px){.ppsa-dialog{width:100vw;height:100dvh;border-radius:0}.ppsa-open{font-size:15px}}'
   ].join('\n');
 
   var STORE = 'ppsa';
@@ -62,6 +63,12 @@
     log.append(node);
     log.scrollTop = log.scrollHeight;
     return node;
+  }
+
+  function face() {
+    var img = el('img', { className: 'ppsa-face', src: PHOTO, alt: '' });
+    img.addEventListener('error', function () { img.src = '/favicon.png'; }, { once: true });
+    return img;
   }
 
   async function submit() {
@@ -100,8 +107,9 @@
     var close = el('button', { type: 'button', className: 'ppsa-x', textContent: '×', onclick: function () { dialog.close(); } });
     close.setAttribute('aria-label', 'Close chat');
     var head = el('div', { className: 'ppsa-head' });
-    head.innerHTML = SPARKLE;
-    head.append(el('h2', { id: 'ppsa-title', textContent: 'PickPackShip AI assistant' }), close);
+    head.append(face(), el('div', { className: 'ppsa-who' },
+      el('h2', { id: 'ppsa-title', textContent: 'Chat with PickPackShip' }),
+      el('p', { textContent: 'Write in any language · Escríbenos en tu idioma · Her dilde yazabilirsiniz' })), close);
 
     log = el('div', { className: 'ppsa-log' });
     log.setAttribute('role', 'log');
@@ -117,7 +125,7 @@
     send.innerHTML = ARROW;
     send.setAttribute('aria-label', 'Send');
     var form = el('form', { className: 'ppsa-form', onsubmit: function (e) { e.preventDefault(); submit(); } }, input, send);
-    var note = el('p', { className: 'ppsa-note' }, 'AI answers can be wrong; our team confirms quotes. Chats are saved so we can follow up. ',
+    var note = el('p', { className: 'ppsa-note' }, 'Instant replies come from our AI assistant and can be wrong; our team follows up and confirms quotes. Chats are saved. ',
       el('a', { href: '/privacy-policy.html', textContent: 'Privacy' }));
 
     dialog = el('dialog', { className: 'ppsa-dialog' }, head, log, el('div', { className: 'ppsa-foot' }, form, note));
@@ -126,7 +134,7 @@
     dialog.addEventListener('close', function () { document.documentElement.style.overflow = ''; });
     document.body.append(dialog);
 
-    bubble('bot', 'Hi! I am the PickPackShip AI assistant. Ask me about pricing, storage or fulfillment.');
+    bubble('bot', 'Hi, thanks for stopping by! How can we help with pricing, storage or fulfillment? Write to us in whichever language you like.');
     state.messages.forEach(function (m) { bubble(m.role, m.text); });
   }
 
@@ -143,8 +151,9 @@
     if (!document.getElementById('ppsa-css')) document.head.append(el('style', { id: 'ppsa-css', textContent: CSS }));
     var trigger = el('button', { type: 'button', className: 'ppsa-open' });
     trigger.setAttribute('aria-haspopup', 'dialog');
-    trigger.innerHTML = SPARKLE + '<span class="t"></span><span class="ppsa-go">' + ARROW + '</span>';
+    trigger.innerHTML = '<span class="t"></span><span class="ppsa-go">' + ARROW + '</span>';
     trigger.querySelector('.t').textContent = PLACEHOLDER;
+    trigger.prepend(face());
     slot.append(trigger);
   }
 
