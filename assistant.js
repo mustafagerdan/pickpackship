@@ -162,9 +162,6 @@
     if (e.target.closest && e.target.closest('.ppsa-open')) open();
   });
 
-  // The page replaces its whole document while unpacking, so watch the document itself.
-  new MutationObserver(function () {
-    var slot = document.getElementById('pps-assistant');
-    if (slot) mount(slot);
-  }).observe(document, { childList: true, subtree: true });
+  var slot = document.getElementById('pps-assistant');
+  if (slot) mount(slot);
 })();
