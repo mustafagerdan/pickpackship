@@ -37,10 +37,10 @@ ROWS = [
 # Shown only on the website (the parts of the pick, pack & ship price).
 WEB_ONLY = {'pick_first', 'packing', 'shipping'}
 NOTES = [
-    'All our warehouses are insured. If you require insurance for your products, please arrange it yourself — we do not provide product insurance.',
+    'Our warehouse is insured. If you require insurance for your products, please arrange it yourself — we do not provide product insurance.',
     'Software integration for FBM sellers and seamless connectivity with almost all marketplaces. Orders arrive in real time and ship the same day if placed before 3:00 p.m. ET.',
-    'Our warehouses do not have temperature-controlled storage.',
-    'We operate multiple warehouses in the New Jersey area and allocate each client to the most suitable one.',
+    'Our warehouse does not have temperature-controlled storage.',
+    'Our warehouse in Fairfield, New Jersey is close to the NY and NJ ports, and we can pull your container from the port.',
     'Need an additional service? Email us at <b>support@pickpackship.us</b>.',
 ]
 
