@@ -211,8 +211,9 @@ def main():
     parts = total(keyed, 'pick_first+packing+shipping')
     if parts is not None and parts != keyed['order_first']['price']:
         print(f'::warning::Pick, pack & ship is {keyed["order_first"]["price"]} but its three parts add up to {parts}')
-    for name in ('index.html', 'pricing.html', '3pl-cost-new-jersey.html'):
-        sync_html(ROOT / name, keyed, extra)
+    for path in sorted(ROOT.rglob('*.html')):
+        if 'data-price' in path.read_text():
+            sync_html(path, keyed, extra)
     sync_pdf(keyed, extra)
 
 
