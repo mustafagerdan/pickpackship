@@ -1,4 +1,4 @@
-// Chat box in the homepage hero, answered by our AI assistant with the team following up. Mounts into #pps-assistant.
+// Chat box on the homepage and landing pages, answered by our AI assistant with the team following up. Mounts into #pps-assistant.
 (function () {
   'use strict';
 
@@ -7,14 +7,27 @@
   var API = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://localhost:4400/public/chat' : PRODUCTION_API;
   if (!API) return;
 
-  var PLACEHOLDER = 'Chat with us, in any language...';
+  var PLACEHOLDER = 'Ask us anything about your orders…';
+  var LANGS = ['English', 'Español', '中文', 'Türkçe', 'العربية', 'Français', 'Português', 'हिन्दी'];
+  var BALLOON = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-4-.9L3 20l1.3-4.4a8.4 8.4 0 1 1 16.7-4.1z"/></svg>';
   var PHOTO = '/team.jpg'; // until the file exists, the site icon shows instead
   var ARROW = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
 
   var CSS = [
-    '#pps-assistant{max-width:640px;margin:30px auto 0}',
-    '.ppsa-open{display:flex;align-items:center;gap:12px;width:100%;padding:8px 8px 8px 20px;border:1px solid #e6e6eb;border-radius:999px;background:#fff;box-shadow:0 10px 30px rgba(29,29,31,.08);font:400 16px/1.4 Inter,system-ui,sans-serif;color:#6e6e73;text-align:left;cursor:text;transition:border-color .2s,box-shadow .2s}',
-    '.ppsa-open:hover{border-color:#d56062;box-shadow:0 14px 34px rgba(213,96,98,.16)}',
+    '#pps-assistant{max-width:680px;margin:30px auto 0;font-family:Inter,system-ui,sans-serif;text-align:center}',
+    '.ppsa-label{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 9px;margin-bottom:14px;font-size:19px;font-weight:600;line-height:1.35;color:#1d1d1f}',
+    '.ppsa-label svg,.ppsa-label em{color:#d56062}',
+    '.ppsa-label em{font-style:normal}',
+    '.ppsa-open{display:flex;align-items:center;gap:12px;width:100%;padding:10px 10px 10px 12px;border:2px solid #d56062;border-radius:999px;background:#fff;box-shadow:0 0 0 6px rgba(213,96,98,.12),0 18px 44px rgba(213,96,98,.22);font:400 17px/1.4 Inter,system-ui,sans-serif;color:#6e6e73;text-align:left;cursor:text;animation:ppsaGlow 2.6s ease-in-out infinite}',
+    '.ppsa-open:hover{box-shadow:0 0 0 9px rgba(213,96,98,.16),0 18px 44px rgba(213,96,98,.26);animation:none}',
+    '@keyframes ppsaGlow{50%{box-shadow:0 0 0 11px rgba(213,96,98,.06),0 18px 44px rgba(213,96,98,.22)}}',
+    '.ppsa-send{flex:none;display:flex;align-items:center;justify-content:center;gap:6px;height:42px;padding:0 18px;border-radius:999px;background:#d56062;color:#fff;font-size:15px;font-weight:600}',
+    '.ppsa-send svg{color:#fff}',
+    '.ppsa-langs{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:18px}',
+    '.ppsa-langs span{padding:4px 9px;border:1px solid #e6e6eb;border-radius:999px;background:#fff;font-size:13.5px;line-height:1.4;color:#1d1d1f}',
+    '.ppsa-langs .more{border-color:#f0cfd0;background:#fdf2f2;color:#a12c30;font-weight:600}',
+    '.cgw #pps-assistant{max-width:none}',
+    '#pps-assistant .ppsa-ai{margin:10px 0 0;font-size:12.5px;line-height:1.5;color:#6e6e73}',
     '.ppsa-face{flex:none;width:40px;height:40px;border-radius:50%;object-fit:cover;background:#f5f5f7}',
     '.ppsa-open span.t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
     '.ppsa-go{flex:none;display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:#d56062;color:#fff;border:0;cursor:pointer}',
@@ -39,7 +52,8 @@
     '.ppsa-form textarea{flex:1;min-width:0;resize:none;max-height:120px;padding:10px 16px;border:1px solid #e6e6eb;border-radius:22px;font:inherit;font-size:16px;color:inherit;background:#fbfbfd}',
     '.ppsa-note{margin:8px 4px 0;font-size:12px;color:#6e6e73;text-align:center}',
     '.ppsa-note a{color:inherit}',
-    '@media (max-width:600px){.ppsa-dialog{width:100vw;height:100dvh;border-radius:0}.ppsa-open{font-size:15px;padding-left:16px}}'
+    '@media (prefers-reduced-motion:reduce){.ppsa-open{animation:none}}',
+    '@media (max-width:600px){.ppsa-dialog{width:100vw;height:100dvh;border-radius:0}.ppsa-label{font-size:17px}.ppsa-label .dash{display:none}.ppsa-label em{flex-basis:100%}.ppsa-open{font-size:15px;gap:10px}.ppsa-send{width:42px;padding:0}.ppsa-send b{display:none}}'
   ].join('\n');
 
   var STORE = 'ppsa';
@@ -149,11 +163,17 @@
   function mount(slot) {
     if (slot.firstChild) return;
     if (!document.getElementById('ppsa-css')) document.head.append(el('style', { id: 'ppsa-css', textContent: CSS }));
+    var label = el('div', { className: 'ppsa-label' });
+    label.innerHTML = BALLOON + '<span>Message us right here<span class="dash"> —</span></span> <em>in any language</em>';
     var trigger = el('button', { type: 'button', className: 'ppsa-open' });
     trigger.setAttribute('aria-haspopup', 'dialog');
-    trigger.innerHTML = '<span class="t"></span><span class="ppsa-go">' + ARROW + '</span>';
+    trigger.innerHTML = '<span class="t"></span><span class="ppsa-send"><b>Send</b>' + ARROW + '</span>';
     trigger.querySelector('.t').textContent = PLACEHOLDER;
-    slot.append(trigger);
+    trigger.prepend(face());
+    var langs = el('div', { className: 'ppsa-langs' });
+    LANGS.forEach(function (name) { langs.append(el('span', { textContent: name })); });
+    langs.append(el('span', { className: 'more', textContent: '+ any other' }));
+    slot.append(label, trigger, langs, el('p', { className: 'ppsa-ai', textContent: 'Instant replies from our AI assistant; our team follows up.' }));
   }
 
   // The page re-creates these nodes while rendering, which drops their own listeners,
