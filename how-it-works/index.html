@@ -106,12 +106,17 @@
     .packs button{font:inherit;display:grid;justify-items:center;gap:4px;padding:18px 10px;border:2px solid var(--line);border-radius:18px;background:#fff;color:var(--ink);cursor:pointer}
     .packs button .ico{width:48px;height:48px;color:var(--muted)}.packs b{font-weight:600;font-size:15px}.packs button>span{font-size:14px;color:var(--muted)}
     .packs button[aria-pressed="true"]{border-color:var(--navy)}.packs button[aria-pressed="true"] .ico{color:var(--navy)}
-    .cgw .receipt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin:0;padding:0;list-style:none}
+    .cgw .receipt{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px;margin:0;padding:0;list-style:none}
     .cgw .receipt li{position:relative;display:grid;justify-items:center;align-content:start;text-align:center;gap:2px;margin:0;padding:14px 6px;border-radius:16px;background:rgba(0,0,0,.035);color:var(--ink);font-size:15px;line-height:1.35}
     .receipt li+li::before{content:"+";position:absolute;left:-14px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:18px}
     .receipt .ico{color:var(--navy)}.receipt b{font-weight:600}.receipt small{font-size:12px;color:var(--muted)}.receipt strong{font-size:18px;font-weight:600;margin-top:4px}
+    .cgw .receipt li.postage{padding:0;background:none}
+    .cgw .receipt .postage a{display:grid;justify-items:center;align-content:start;gap:2px;height:100%;box-sizing:border-box;padding:12px 6px;border:2px dashed var(--navy);border-radius:16px;background:#fff;color:var(--ink);text-decoration:none;transition:background .2s,transform .2s}
+    .cgw .receipt .postage a:hover{background:rgba(0,0,0,.035);transform:translateY(-2px)}
+    .receipt .postage strong{color:var(--navy);font-size:15px;white-space:nowrap;margin-top:6px}
+    .cgw .build .hint{font-size:13px;line-height:1.55;margin:12px 0 0}
     #used .box_supply,#used.box .box_supply{display:none}#used.box .box_supply{display:block}#used.box .mailer{display:none}
-    @media (max-width:560px){.cgw .receipt{grid-template-columns:1fr 1fr}.receipt li:nth-child(3)::before{display:none}.shelf i{width:44px;height:44px}}
+    @media (max-width:560px){.cgw .receipt{grid-template-columns:1fr 1fr}.receipt li:nth-child(3)::before,.receipt li:nth-child(5)::before{display:none}.cgw .receipt li.postage{grid-column:1/-1;justify-items:stretch}.shelf i{width:44px;height:44px}}
     .sum{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding-top:18px;font-weight:600}.sum strong{font-size:34px;letter-spacing:-0.02em}
     /* The three steps hang on one numbered line that fills as the reader scrolls down. */
     .journey{--gap:clamp(48px,7vw,84px);--rail:64px;--dot:40px;padding-left:var(--rail);counter-reset:step}
@@ -198,7 +203,9 @@
         <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6M7 17H3V9h18v8h-4M7 14h10v7H7z"/></svg><b>Pack</b><small>and label</small><strong><span data-price="packing">$2.00</span></strong></li>
         <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h12v11H2zM14 9h4l4 4v3h-8M6 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg><b>Ship</b><small>giving to the carrier</small><strong><span data-price="shipping">$0.50</span></strong></li>
         <li id="used"><span class="u mailer"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-1 15H5zM4 5l8 7 8-7"/></svg></span><span class="u box_supply"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l3-4h12l3 4v12H3zM3 8h18M12 4v8M9 12h6"/></svg></span><b id="packn">Poly mailer</b><small id="packs">material</small><strong id="packp"><span data-price="mailer">$0.25</span></strong></li>
+        <li class="postage"><a href="/assets/pickpackship-carrier-rate-samples.pdf" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8l10 10-8 8L3 11zM7.5 8a.5.5 0 1 0 0-1 .5.5 0 0 0 0 1z"/></svg><b>Postage</b><small>by weight and ZIP</small><strong>See rates ↗</strong></a></li>
       </ol>
+      <p class="hint">Postage depends on your package weight and where it goes. Find your product’s weight in our <a href="/assets/pickpackship-carrier-rate-samples.pdf" target="_blank" rel="noopener">sample carrier rates (PDF)</a>.</p>
       <div class="sum"><span>Your order, before postage</span><strong id="total" aria-live="polite"><span data-price="order_first+mailer">$3.25</span></strong></div>
     </div>
     <h2>What is not in this price</h2>
