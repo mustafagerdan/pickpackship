@@ -332,3 +332,5 @@ a { color: var(--navy); } a:hover { color: var(--navy-700); }
 .hv3:hover { color: #fff !important; }
 @media (min-width: 1120px) { [data-pps-burger] { display: none !important; } [data-b*="menuDisplay"] { display: none !important; } }
 @media (max-width: 1119px) { [data-pps-desktop-nav] { display: none !important; } [data-pps-burger] { display: inline-flex !important; } }
+
+@media (min-width: 1120px) and (max-width: 1299px) { [data-pps-desktop-nav] { gap: 16px !important; } }
