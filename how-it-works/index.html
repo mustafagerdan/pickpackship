@@ -190,14 +190,14 @@
       <div class="label">Packaging</div>
       <div class="packs" id="seg">
         <button type="button" data-k="mailer" aria-pressed="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-1 15H5zM4 5l8 7 8-7"/></svg><b>Poly mailer</b><span data-price="mailer">$0.25</span></button>
-        <button type="button" data-k="box_supply" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l3-4h12l3 4v12H3zM3 8h18M12 4v8M9 12h6"/></svg><b>Box</b><span data-price="box_supply">$2.00</span></button>
+        <button type="button" data-k="box_supply" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l3-4h12l3 4v12H3zM3 8h18M12 4v8M9 12h6"/></svg><b>Box</b><span>from <span data-price="box_supply">$2.00</span></span></button>
       </div>
       <div class="label">Your order</div>
       <ol class="receipt">
         <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4v4l2 3v11a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V9l2-3zM8 13h8M8 17h8"/></svg><b>Pick</b><small id="pickn">1 item</small><strong id="pickp"><span data-price="pick_first+item_extra*0">$0.50</span></strong></li>
         <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6M7 17H3V9h18v8h-4M7 14h10v7H7z"/></svg><b>Pack</b><small>and label</small><strong><span data-price="packing">$2.00</span></strong></li>
-        <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h12v11H2zM14 9h4l4 4v3h-8M6 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg><b>Ship</b><small>to the carrier</small><strong><span data-price="shipping">$0.50</span></strong></li>
-        <li id="used"><span class="u mailer"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-1 15H5zM4 5l8 7 8-7"/></svg></span><span class="u box_supply"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l3-4h12l3 4v12H3zM3 8h18M12 4v8M9 12h6"/></svg></span><b id="packn">Poly mailer</b><small>material</small><strong id="packp"><span data-price="mailer">$0.25</span></strong></li>
+        <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h12v11H2zM14 9h4l4 4v3h-8M6 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg><b>Ship</b><small>giving to the carrier</small><strong><span data-price="shipping">$0.50</span></strong></li>
+        <li id="used"><span class="u mailer"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-1 15H5zM4 5l8 7 8-7"/></svg></span><span class="u box_supply"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l3-4h12l3 4v12H3zM3 8h18M12 4v8M9 12h6"/></svg></span><b id="packn">Poly mailer</b><small id="packs">material</small><strong id="packp"><span data-price="mailer">$0.25</span></strong></li>
       </ol>
       <div class="sum"><span>Your order, before postage</span><strong id="total" aria-live="polite"><span data-price="order_first+mailer">$3.25</span></strong></div>
     </div>
@@ -252,6 +252,7 @@
       while (shelf.children.length > n) shelf.removeChild(shelf.lastChild);
       document.getElementById('pickn').textContent = n + (n === 1 ? ' item' : ' items');
       document.getElementById('packn').textContent = kind === 'mailer' ? 'Poly mailer' : 'Box';
+      document.getElementById('packs').textContent = kind === 'mailer' ? 'material' : 'starting price';
       document.getElementById('used').className = kind === 'mailer' ? '' : 'box';
       price('pickp', 'pick_first+item_extra*' + (n - 1), 0.5 * n);
       price('packp', kind, fallback[kind]);
